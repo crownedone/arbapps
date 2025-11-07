@@ -1,4 +1,4 @@
-import midi                    # pip install python-midi # https://github.com/vishnubob/python-midi
+import python3_midi as midi                  # pip install python-midi # https://github.com/vishnubob/python-midi
 import configparser
 import time
 from collections import deque
@@ -47,7 +47,9 @@ class SongReader():
         tempo_event = [e for e in raw_metadata if isinstance(e, midi.events.SetTempoEvent)]
         if len(tempo_event)!=1:
             raise Exception("Not yet able to read this file, I does not support dynamic ticks")
-        self.metadata = { "tick_duration": 60/tempo_event[0].get_bpm()/data.resolution }
+        mpqn = int.from_bytes(tempo_event[0].data, byteorder="big")
+        bpm = 60_000_000 / mpqn
+        self.metadata = { "tick_duration": 60 / bpm / data.resolution }
         self.notes = deque(data[1]) # Actual stream of notes read as a FIFO structure
 
         self.old_line = None
